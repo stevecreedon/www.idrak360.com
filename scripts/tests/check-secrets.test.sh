@@ -123,6 +123,20 @@ git_in "$TMP/lock" rm -q package-lock.json
 git_in "$TMP/lock" commit -q -m "Remove package-lock.json"
 expect fail "a lock file" "a key in a deleted lock file is found" "$check" "$TMP/lock"
 
+for name in logo.svg pnpm-lock.yaml yarn.lock go.sum; do
+    new_repo "skipped-$name"
+    commit_file "skipped-$name" "$name" "aws_access_key_id = $fake_key"
+    git_in "$TMP/skipped-$name" rm -q "$name"
+    git_in "$TMP/skipped-$name" commit -q -m "Remove $name"
+    expect fail "a lock file, SVG" "a key in a deleted $name is found" "$check" "$TMP/skipped-$name"
+done
+
+new_repo names
+echo x >"$TMP/names/a;touch RAN;echo |"
+echo x >"$TMP/names/>RAN"
+expect pass "no credentials" "unusual file names are read as files" "$check" "$TMP/names"
+expect pass "" "a command in a file name is not run" test -z "$(find "$TMP" "$here/../.." -maxdepth 3 -name RAN)"
+
 expect fail "in the git history" "GIT_DIR does not redirect the scan" \
     env GIT_DIR="$TMP/clean/.git" "$check" "$TMP/key"
 

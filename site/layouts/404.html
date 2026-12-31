@@ -1,0 +1,10 @@
+{{- /* Replaces the theme's 404 page, which lists recent pages but has no
+       homepage link. CloudFront serves it for any missing address, at any
+       depth, so every address in it must start with "/". */ -}}
+{{- define "main" -}}
+<article class="container mx-auto prose prose-slate lg:prose-xl dark:prose-invert text-center px-6">
+  <h1>Page not found</h1>
+  <p>Sorry, there is no page at this address.</p>
+  <p><a href="/">Go to the homepage</a></p>
+</article>
+{{- end -}}
