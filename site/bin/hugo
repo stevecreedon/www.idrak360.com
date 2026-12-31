@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Runs the pinned Hugo: the copy from install-hugo.sh if there is one, or else
+# the one on PATH. Refuses any other version, so previews, checks and
+# publishing all build the same site. Run from site/, as the npm scripts do.
+set -euo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+source "$here/hugo-release.sh"
+
+hugo=$here/../$HUGO_DIR/hugo
+[[ -x "$hugo" ]] || hugo=hugo
+if ! is_pinned_hugo "$hugo"; then
+    echo "This site needs Hugo $HUGO_VERSION extended, but found: $("$hugo" version 2>&1 | head -n 1)" >&2
+    echo "Install the right one with: site/bin/install-hugo.sh" >&2
+    exit 1
+fi
+exec "$hugo" "$@"

@@ -12,7 +12,7 @@ for path in infra/site/terraform.tfstate infra/site/terraform.tfstate.backup \
     .env site/.env.local .aws/credentials owner_accessKeys.csv credentials.csv \
     bob_credentials.csv rootkey.csv \
     site/node_modules/x site/public/index.html site/resources/x \
-    site/hugo_stats.json site/.hugo_build.lock .worktrees/x; do
+    site/hugo_stats.json site/.hugo_build.lock site/.tools/hugo .worktrees/x; do
     expect pass "" "$path is ignored" ignored "$path"
 done
 for path in infra/site/.terraform.lock.hcl infra/site/main.tf .env.example \
