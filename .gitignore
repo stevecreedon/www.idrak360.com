@@ -16,8 +16,10 @@ hugo_stats.json
 site/.tools/
 
 # Terraform working files; state, plans and variables can hold secrets.
-# .terraform.lock.hcl is committed on purpose.
+# .terraform.lock.hcl is committed on purpose. The override file is only for
+# creating the state bucket (infra/README.md).
 .terraform/
+backend_override.tf
 *.tfstate
 *.tfstate.*
 *.tfplan

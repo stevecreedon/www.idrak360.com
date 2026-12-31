@@ -18,12 +18,17 @@ served from AWS.
 
 The Hugo project is in `site/`. The theme version is pinned in `site/go.mod`.
 
+Install the build tools once, and again after `package-lock.json` changes:
+
 ```bash
 cd site
-npm ci --ignore-scripts   # once, and after package-lock.json changes
-npm run dev               # preview at http://localhost:1313
-npm run check             # build into site/public and test the result
+npm ci --ignore-scripts
 ```
+
+Then, in `site/`:
+
+- `npm run dev` previews the site at http://localhost:1313.
+- `npm run check` builds it into `site/public` and tests the result.
 
 ## Publish
 
@@ -39,8 +44,9 @@ run uploads the whole site.
 It only publishes to a bucket with the tag `Site=www.idrak360.com`, which
 Terraform sets, because it deletes files it does not know.
 
-The preview, checks and publishing only accept Hugo 0.162.1 extended. If Homebrew has replaced yours, install
-the right version for this repository only, without touching Homebrew's:
+The preview, checks and publishing only accept Hugo 0.162.1 extended. If
+Homebrew has replaced yours, install the right version for this repository
+only, without touching Homebrew's:
 
 ```bash
 site/bin/install-hugo.sh
