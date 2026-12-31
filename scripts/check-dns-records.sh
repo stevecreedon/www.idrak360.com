@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that the DNS records this repository must not touch are intact. The
-# Route 53 zone is managed elsewhere and also serves the app and its email.
+# Route 53 zone is managed elsewhere and also serves the apps and email.
 # Asks each name server the .com registry lists, so caches cannot hide a change.
 #
 # Usage: scripts/check-dns-records.sh
@@ -12,11 +12,18 @@ zone=idrak360.com
 # it on purpose, update it here.
 expected() {
     cat <<'RECORDS'
+idrak360.com TXT v=spf1 include:mailgun.org ~all
 app.idrak360.com CNAME mechanistic-buzzard-drefdte9lvq6lxv7j9rv38qe.herokudns.com.
+demo.idrak360.com CNAME objective-yutyrannus-tl2ef4vh1mvan3e6v6im4qh7.herokudns.com.
+riverside.idrak360.com CNAME mighty-oasis-sd24nwo1g27jw8izqcsr9fnh.herokudns.com.
+sandbox.idrak360.com CNAME sleepy-oviraptor-iyhzpqu650tf7hn507n7tkdv.herokudns.com.
+sats.idrak360.com CNAME terrestrial-kingfisher-gp6n4wxe11dh5nj263ihmzhw.herokudns.com.
 email.idrak360.com MX 10 mxa.eu.mailgun.org.
 email.idrak360.com MX 10 mxb.eu.mailgun.org.
 email.idrak360.com TXT v=spf1 include:mailgun.org ~all
 email._domainkey.idrak360.com TXT k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCo8ksDgA7dlpbiTssFFO0gziSaJKDltQN/2lfesoJy+qDXfgh/eBe2PGGsnpuvvVtvmV958YpJl85GW8qbwPhCE9m+1HMLdfQyFtM5Y8U6da4PNXbfm+YL6TTbb/ynZdOjOsZ6WpHd/+awE+3uj28cEGBxeiiJmo7S1nmY1iCwQQIDAQAB
+s1._domainkey.email.idrak360.com TXT k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQClRRNctchjF2Xj5yk1mCBCXzhqzlLQYzgaCGr7WpiiD4OVmwt4nHHTnwvVVz7lr/pJTqCgZCTpq4ViVKzHHGkZogVqVA/J6swZOHQrgyaKIVW5B5FiSnsScftawYloofMh9Nwjc4IbNr5tddyqgS6iBgxGjAKM5GF8y/faSp8SowIDAQAB
+_dmarc.email.idrak360.com TXT v=DMARC1; p=none; pct=100; fo=1; ri=3600; rua=mailto:f2651023@dmarc.mailgun.org,mailto:x7w5ttzxphm@inbox.ondmarc.com; ruf=mailto:f2651023@dmarc.mailgun.org,mailto:x7w5ttzxphm@inbox.ondmarc.com;
 RECORDS
 }
 

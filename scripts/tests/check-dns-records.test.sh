@@ -36,13 +36,17 @@ chmod +x "$TMP/bin/dig"
 answers() { mkdir -p "$TMP/$1/all" "$TMP/$1/ns2."; cp "$TMP/good/all/"* "$TMP/$1/all/"; }
 check() { env PATH="$TMP/bin:$PATH" ANSWERS="$TMP/$1" "$here/../check-dns-records.sh"; }
 
-key=$(grep -oE 'k=rsa; p=.*' "$here/../check-dns-records.sh")
+# The good answers come from the script's own list, with values in reverse.
+records=$(sed -n "/<<'RECORDS'/,/^RECORDS$/p" "$here/../check-dns-records.sh" | sed '1d;$d')
 mkdir -p "$TMP/good/all"
 printf 'ns1.\nns2.\n' >"$TMP/good/all/idrak360.com.NS"
-echo 'mechanistic-buzzard-drefdte9lvq6lxv7j9rv38qe.herokudns.com.' >"$TMP/good/all/app.idrak360.com.CNAME"
-printf '10 mxb.eu.mailgun.org.\n10 mxa.eu.mailgun.org.\n' >"$TMP/good/all/email.idrak360.com.MX"
-echo '"v=spf1 include:mailgun.org ~all"' >"$TMP/good/all/email.idrak360.com.TXT"
-echo "\"$key\"" >"$TMP/good/all/email._domainkey.idrak360.com.TXT"
+while read -r name type value; do
+    [[ $type != TXT ]] || value="\"$value\""
+    file=$TMP/good/all/$name.$type
+    printf '%s\n' "$value" | cat - "$file" >"$file.new" 2>/dev/null || true
+    mv "$file.new" "$file"
+done <<<"$records"
+key=$(awk '$1 == "email._domainkey.idrak360.com" { sub(/^[^ ]+ [^ ]+ /, ""); print }' <<<"$records")
 expect pass "all protected records are intact" "a full match passes, in any order" check good
 
 answers split
@@ -52,6 +56,12 @@ expect pass "all protected records are intact" "a TXT value split into parts pas
 answers missing
 rm "$TMP/missing/all/app.idrak360.com.CNAME"
 expect fail "MISSING: app.idrak360.com CNAME at ns1." "a missing record fails" check missing
+
+while read -r name type; do
+    answers "without-$name"
+    rm -f "$TMP/without-$name/all/$name.$type"
+    expect fail "MISSING: $name $type" "$name $type is protected" check "without-$name"
+done < <(awk '{ print $1, $2 }' <<<"$records" | sort -u)
 
 answers changed
 echo '"v=spf1 -all"' >"$TMP/changed/all/email.idrak360.com.TXT"
