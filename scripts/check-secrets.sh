@@ -2,7 +2,7 @@
 # Checks for credentials, and for Terraform state and plan files, in:
 #   - the full git history on every branch, including files deleted later
 #   - commit and tag messages
-#   - files not committed yet, except ignored ones
+#   - files not committed yet, staged or not, except ignored ones
 #
 # Usage: scripts/check-secrets.sh [repository]   (default: this repository)
 set -euo pipefail
@@ -24,8 +24,13 @@ repo=$(git -C "${1:-$(dirname "${BASH_SOURCE[0]}")}" rev-parse --show-toplevel)
 [[ $(git -C "$repo" rev-parse --is-shallow-repository) == false ]] \
     || fail "$repo is a shallow clone, so its full history cannot be checked. Run: git fetch --unshallow"
 
-files=$(mktemp -d)
-trap 'rm -rf "$files"' EXIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+files=$tmp/files staged=$tmp/staged
+mkdir "$files" "$staged"
+
+# The staged version of a file can differ from the one in the folder.
+git -C "$repo" checkout-index --all --prefix="$staged/"
 
 # Copy the tracked and new files, so ignored ones (node_modules) are skipped.
 git -C "$repo" ls-files -coz --exclude-standard --deduplicate \
@@ -51,27 +56,32 @@ scan() {
         || fail "gitleaks found possible credentials in $where, or could not run."
 }
 
-# -m includes merge commits; --text includes files git treats as binary.
-scan "the git history" git --log-opts="--all --full-history -m --text" "$repo"
+# -m includes merge commits, --text files git treats as binary, and
+# --no-textconv the committed text and not a converted version of it.
+scan "the git history" git --log-opts="--all --full-history -m --text --no-textconv" "$repo"
 scan "files not committed yet" dir "$files"
+scan "staged files" dir "$staged"
 {
     git -C "$repo" log --all --format=%B
     git -C "$repo" for-each-ref --format='%(contents)' refs/tags
 } | scan "a commit or tag message" stdin
 
-# gitleaks cannot read UTF-16, so pass it that text with the zero bytes removed.
+# gitleaks skips lock files, which can hold registry passwords, and cannot read
+# UTF-16. Pass it their text directly, with the zero bytes of UTF-16 removed.
+lock_files='(^|/)(package-lock\.json|npm-shrinkwrap\.json|go\.(mod|sum))$'
 {
-    git -C "$repo" rev-list --objects --all | cut -d' ' -f1 \
-        | git -C "$repo" cat-file --batch \
-        | perl -e 'binmode STDIN; binmode STDOUT;
+    git -C "$repo" rev-list --objects --all \
+        | git -C "$repo" cat-file --batch='%(objecttype) %(objectsize) %(rest)' \
+        | LOCK_FILES=$lock_files perl -e 'binmode STDIN; binmode STDOUT;
             while (defined(my $header = <STDIN>)) {
-                my ($type, $size) = $header =~ /^\S+ (\S+) (\d+)$/ or die "bad header";
+                my ($type, $size, $path) = $header =~ /^(\S+) (\d+) ?(.*)$/ or die "bad header";
                 read(STDIN, my $data, $size + 1) == $size + 1 or die "short read";
-                next unless $type eq "blob" && $data =~ /^(?:\xff\xfe|\xfe\xff)/;
+                next unless $type eq "blob"
+                    && ($path =~ /$ENV{LOCK_FILES}/ || $data =~ /^(?:\xff\xfe|\xfe\xff)/);
                 $data =~ tr/\0//d; print $data, "\n";
             }'
-    find "$files" -type f -exec perl -0777 -ne \
-        'if (/^(?:\xff\xfe|\xfe\xff)/) { tr/\0//d; print $_, "\n" }' {} +
-} | scan "a UTF-16 file" stdin
+    find "$tmp" -type f -exec env LOCK_FILES="$lock_files" perl -0777 -ne \
+        'if ($ARGV =~ /$ENV{LOCK_FILES}/ || /^(?:\xff\xfe|\xfe\xff)/) { tr/\0//d; print $_, "\n" }' {} +
+} | scan "a lock file or UTF-16 file" stdin
 
 echo "check-secrets: no credentials, Terraform state or plan files found."

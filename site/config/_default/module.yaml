@@ -1,0 +1,11 @@
+# The version is pinned in go.mod.
+imports:
+  - path: github.com/HugoBlox/kit/modules/blox
+
+# hugo_stats.json lists the classes in use; the rule in hugo.yaml watches it.
+mounts:
+  - source: assets
+    target: assets
+  - source: hugo_stats.json
+    target: assets/hugo_stats.json
+    disableWatch: true

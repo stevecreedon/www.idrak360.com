@@ -1,0 +1,29 @@
+title: Idrak360
+baseURL: https://www.idrak360.com/
+defaultContentLanguage: en
+enableRobotsTXT: true
+disableAliases: true
+timeout: 600000
+
+# No author, tag or category pages, and no feeds, until there is content.
+disableKinds: [taxonomy, term, rss]
+taxonomies: {}
+outputs:
+  home: [HTML]
+  section: [HTML]
+
+# Settings the theme supplies.
+build:
+  writeStats: true
+  # Do not write an editor file with paths from this machine into assets/.
+  noJSConfigInAssets: true
+  # Rebuild the styles in "npm run dev" when a page uses a new class.
+  cachebusters:
+    - source: assets/hugo_stats\.json
+      target: css
+markup:
+  _merge: deep
+security:
+  _merge: deep
+sitemap:
+  _merge: deep
