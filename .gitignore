@@ -6,3 +6,32 @@
 
 # Git worktrees for beads epics and issues
 .worktrees/
+
+# Dependencies and build output
+node_modules/
+site/public/
+site/resources/
+hugo_stats.json
+.hugo_build.lock
+
+# Terraform working files; state, plans and variables can hold secrets.
+# .terraform.lock.hcl is committed on purpose.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+*.tfvars
+*.tfvars.json
+!example.tfvars
+crash.log
+crash.*.log
+
+# Credentials
+.env
+.env.*
+!.env.example
+.aws/
+*credentials.csv
+rootkey.csv
+*accessKeys.csv
