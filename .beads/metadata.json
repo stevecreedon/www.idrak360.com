@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "www_idrak360_com",
+  "project_id": "509460d8-2ec7-4e15-99e5-e5313b10ae33"
+}
