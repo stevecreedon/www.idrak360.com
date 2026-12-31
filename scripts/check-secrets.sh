@@ -66,22 +66,31 @@ scan "staged files" dir "$staged"
     git -C "$repo" for-each-ref --format='%(contents)' refs/tags
 } | scan "a commit or tag message" stdin
 
-# gitleaks skips lock files, which can hold registry passwords, and cannot read
-# UTF-16. Pass it their text directly, with the zero bytes of UTF-16 removed.
-lock_files='(^|/)(package-lock\.json|npm-shrinkwrap\.json|go\.(mod|sum))$'
+# gitleaks skips some files by name (lock files, SVG images) and cannot read
+# UTF-16. Pass it the content of every text file directly, with the zero bytes
+# of UTF-16 removed. Other files with zero bytes are binary and left out.
 {
-    git -C "$repo" rev-list --objects --all \
-        | git -C "$repo" cat-file --batch='%(objecttype) %(objectsize) %(rest)' \
-        | LOCK_FILES=$lock_files perl -e 'binmode STDIN; binmode STDOUT;
+    echo "check-secrets"   # so that gitleaks always sees the input as text
+    git -C "$repo" rev-list --objects --all | cut -d' ' -f1 \
+        | git -C "$repo" cat-file --batch='%(objecttype) %(objectsize)' \
+        | perl -e 'binmode STDIN; binmode STDOUT;
             while (defined(my $header = <STDIN>)) {
-                my ($type, $size, $path) = $header =~ /^(\S+) (\d+) ?(.*)$/ or die "bad header";
+                my ($type, $size) = $header =~ /^(\S+) (\d+)$/ or die "bad header";
                 read(STDIN, my $data, $size + 1) == $size + 1 or die "short read";
-                next unless $type eq "blob"
-                    && ($path =~ /$ENV{LOCK_FILES}/ || $data =~ /^(?:\xff\xfe|\xfe\xff)/);
-                $data =~ tr/\0//d; print $data, "\n";
+                next unless $type eq "blob";
+                $data =~ tr/\0//d if $data =~ /^(?:\xff\xfe|\xfe\xff)/;
+                print $data, "\n" unless $data =~ /\0/;
             }'
-    find "$tmp" -type f -exec env LOCK_FILES="$lock_files" perl -0777 -ne \
-        'if ($ARGV =~ /$ENV{LOCK_FILES}/ || /^(?:\xff\xfe|\xfe\xff)/) { tr/\0//d; print $_, "\n" }' {} +
-} | scan "a lock file or UTF-16 file" stdin
+    # Names come from the repository, so open them only as plain files.
+    find "$tmp" -type f -print0 \
+        | perl -0 -e 'binmode STDOUT;
+            while (defined(my $name = <STDIN>)) {
+                chomp $name;
+                open(my $file, "<:raw", $name) or die "cannot read $name: $!";
+                my $data = do { local $/; <$file> } // "";
+                $data =~ tr/\0//d if $data =~ /^(?:\xff\xfe|\xfe\xff)/;
+                print $data, "\n" unless $data =~ /\0/;
+            }'
+} | scan "text it skips by default, such as a lock file, SVG or UTF-16 file" stdin
 
 echo "check-secrets: no credentials, Terraform state or plan files found."
