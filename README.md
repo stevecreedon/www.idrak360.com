@@ -7,7 +7,7 @@ served from AWS.
 
 | Tool | Version |
 | --- | --- |
-| Hugo, extended edition | 0.162.1 |
+| Hugo, extended edition | 0.162.1 (`site/bin/install-hugo.sh`) |
 | Go | any recent version |
 | Node.js | 22 or later |
 | Terraform | 1.11 or later |
@@ -29,6 +29,28 @@ Then, in `site/`:
 
 - `npm run dev` previews the site at http://localhost:1313.
 - `npm run check` builds it into `site/public` and tests the result.
+
+## Publish
+
+```bash
+AWS_PROFILE=<profile> site/bin/publish.sh
+```
+
+This builds and tests the site, uploads it, and removes files that are no
+longer part of it. Changes are live within about a minute. Nothing is uploaded
+unless the build and its tests pass. If an upload fails, run it again: every
+run uploads the whole site.
+
+It only publishes to a bucket with the tag `Site=www.idrak360.com`, which
+Terraform sets, because it deletes files it does not know.
+
+The preview, checks and publishing only accept Hugo 0.162.1 extended. If
+Homebrew has replaced yours, install the right version for this repository
+only, without touching Homebrew's:
+
+```bash
+site/bin/install-hugo.sh
+```
 
 ## Checks
 

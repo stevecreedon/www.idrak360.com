@@ -13,6 +13,7 @@ site/public/
 site/resources/
 hugo_stats.json
 .hugo_build.lock
+site/.tools/
 
 # Terraform working files; state, plans and variables can hold secrets.
 # .terraform.lock.hcl is committed on purpose. The override file is only for
