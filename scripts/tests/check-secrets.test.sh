@@ -100,6 +100,29 @@ expect fail "not committed yet" "a key in a new file is found" "$check" "$TMP/un
 echo new.txt >"$TMP/uncommitted/.gitignore"
 expect pass "no credentials" "a key in an ignored file is allowed" "$check" "$TMP/uncommitted"
 
+new_repo staged
+echo "aws_access_key_id = $fake_key" >"$TMP/staged/config.txt"
+git_in "$TMP/staged" add -A
+echo clean >"$TMP/staged/config.txt"
+expect fail "in staged files" "a staged key since removed from the file is found" "$check" "$TMP/staged"
+
+new_repo textconv
+commit_file textconv .gitattributes '*.txt diff=hide'
+git_in "$TMP/textconv" config diff.hide.textconv 'echo hidden #'
+commit_file textconv config.txt "aws_access_key_id = $fake_key"
+git_in "$TMP/textconv" rm -q config.txt
+git_in "$TMP/textconv" commit -q -m "Remove config.txt"
+expect fail "in the git history" "a key hidden by a textconv setting is found" "$check" "$TMP/textconv"
+
+new_repo lock
+echo "{\"resolved\": \"https://$fake_key@registry.example\"}" >"$TMP/lock/package-lock.json"
+expect fail "a lock file" "a key in a new lock file is found" "$check" "$TMP/lock"
+git_in "$TMP/lock" add -A
+git_in "$TMP/lock" commit -q -m "Add package-lock.json"
+git_in "$TMP/lock" rm -q package-lock.json
+git_in "$TMP/lock" commit -q -m "Remove package-lock.json"
+expect fail "a lock file" "a key in a deleted lock file is found" "$check" "$TMP/lock"
+
 expect fail "in the git history" "GIT_DIR does not redirect the scan" \
     env GIT_DIR="$TMP/clean/.git" "$check" "$TMP/key"
 

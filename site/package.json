@@ -1,0 +1,21 @@
+{
+  "name": "www-idrak360-com",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build and test tools for the www.idrak360.com site",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "hugo server --disableFastRender",
+    "build": "rm -rf public && hugo --minify",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "@tailwindcss/typography": "0.5.20",
+    "preact": "10.29.8",
+    "tailwindcss": "4.3.5"
+  }
+}

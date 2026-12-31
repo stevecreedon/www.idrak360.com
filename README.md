@@ -14,6 +14,17 @@ served from AWS.
 | AWS CLI | 2 |
 | gitleaks | 8.19 or later (`brew install gitleaks`) |
 
+## The site
+
+The Hugo project is in `site/`. The theme version is pinned in `site/go.mod`.
+
+```bash
+cd site
+npm ci --ignore-scripts   # once, and after package-lock.json changes
+npm run dev               # preview at http://localhost:1313
+npm run check             # build into site/public and test the result
+```
+
 ## Checks
 
 This repository is public. **Never commit AWS credentials, or Terraform
