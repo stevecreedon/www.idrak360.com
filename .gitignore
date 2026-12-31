@@ -3,3 +3,6 @@
 .dolt/
 *.db
 .beads-credential-key
+
+# Git worktrees for beads epics and issues
+.worktrees/
