@@ -39,6 +39,8 @@ mock_resource "aws_cloudfront_function" {
 
 mock_resource "aws_cloudfront_distribution" {
   defaults = {
-    arn = "arn:aws:cloudfront::000000000000:distribution/TEST"
+    arn            = "arn:aws:cloudfront::000000000000:distribution/TEST"
+    domain_name    = "test.cloudfront.net"
+    hosted_zone_id = "ZCLOUDFRONT"
   }
 }
