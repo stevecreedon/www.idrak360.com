@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const bin = dirname(dirname(fileURLToPath(import.meta.url)));
 const hash = 'a'.repeat(64);
 const site = [`css/_entry.${hash}.css`, `js/a.min.${hash}.js`, 'media/icon_hu_0123456789abcdef.png',
-  'index.html', '404.html', 'robots.txt', 'sitemap.xml'];
+  'media/sharing.jpg', 'index.html', '404.html', 'robots.txt', 'sitemap.xml'];
 const PINNED = 'hugo v0.162.1+extended+withdeploy darwin/arm64 BuildDate=x VendorInfo=Homebrew';
 
 const stubs = {
@@ -59,16 +59,18 @@ function workspace(t) {
 const uploads = (result) => result.aws.filter((call) => call.startsWith('aws s3 cp'));
 const uploaded = (result) => uploads(result).flatMap((call) => call.split(' FILES ')[1].trim().split(' ')).map((f) => f.slice(2)).sort();
 
-test('uploads every file, hashed files first, each with its cache time', (t) => {
+test('uploads every file, pages last, each with its cache time', (t) => {
   const result = workspace(t).run('publish.sh');
   assert.equal(result.status, 0, result.output);
-  const [first, second] = uploads(result);
+  assert.equal(uploads(result).length, 3);
+  const [first, second, third] = uploads(result);
   assert.match(first, /max-age=31536000, immutable/);
   assert.match(first, /s3:\/\/test-bucket\/ /);
   assert.deepEqual(first.split(' FILES ')[1].trim().split(' ').length, 3);
   assert.match(second, /max-age=0, s-maxage=60, must-revalidate/);
-  assert.match(second, /index\.html/);
-  assert.doesNotMatch(second, /_entry|_hu_|\.js /);
+  assert.match(second, / FILES \.\/media\/sharing\.jpg \.\/robots\.txt \.\/sitemap\.xml $/);
+  assert.match(third, /max-age=0, s-maxage=60, must-revalidate/);
+  assert.match(third, / FILES \.\/404\.html \.\/index\.html $/);
   assert.deepEqual(uploaded(result), [...site].sort());
   assert.match(result.output, /publish: done/);
 });
@@ -109,7 +111,7 @@ for (const [name, env, message, step] of beforeUpload) {
   });
 }
 
-for (const [step, failing, count] of [['Upload scripts, styles and images', 'immutable', 1], ['Upload pages', 's-maxage', 2]]) {
+for (const [step, failing, count] of [['Upload scripts, styles and images', 'immutable', 1], ['Upload files that keep their name', 'sharing.jpg', 2], ['Upload pages', 'index.html', 3]]) {
   test(`a failure at "${step}" removes nothing, and a rerun uploads every file`, (t) => {
     const place = workspace(t);
     const KEYS = JSON.stringify([...site, 'old.html']);
