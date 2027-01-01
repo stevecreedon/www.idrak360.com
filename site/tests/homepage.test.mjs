@@ -1,18 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SITE, files, loadedFiles, read, textOf, visibleText } from './site.mjs';
+import { SITE, files, isGoogleFonts, loadedFiles, read, textOf, visibleText } from './site.mjs';
 
 const html = read('index.html');
 const footerStart = html.indexOf('<footer');
 
-test('the title and the only h1 read "Idrak360", without JavaScript', () => {
-  assert.deepEqual(textOf(html, 'title'), ['Idrak360']);
-  assert.deepEqual(textOf(html, 'h1'), ['Idrak360']);
+test('the title and the only h1 are there without JavaScript', () => {
+  assert.deepEqual(textOf(html, 'title'), ['Idrak360 — An idea shaped by teaching experience']);
+  assert.deepEqual(textOf(html, 'h1'), ['An idea shaped by teaching experience']);
 });
 
-test('the heading is the only thing above the footer', () => {
+test('the story is the only thing above the footer', () => {
   assert.notEqual(footerStart, -1);
-  assert.equal(visibleText(html.slice(html.indexOf('<body'), footerStart)), 'Idrak360');
+  const main = html.slice(html.indexOf('<body'), footerStart);
+  assert.match(
+    visibleText(main),
+    /^Technology that adapts to the educator, not the other way around\. An idea shaped by teaching experience Most educators .* without unnecessary technical complexity\.$/,
+  );
+  assert.equal(textOf(main, 'p').length, 6);
+});
+
+test('the photo is described, and its name changes with its content', () => {
+  const images = [...html.matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag);
+  assert.equal(images.length, 1);
+  assert.match(images[0], /alt="Illustrative portrait of an experienced teacher sitting at a classroom desk"/);
+  assert.match(images[0], /src="?\/media\/teacher-at-desk\.[0-9a-f]{64}\.webp/);
 });
 
 test('the footer has the Hugo Blox credit', () => {
@@ -40,9 +52,9 @@ test('only the homepage and the not-found page are built', () => {
   assert.deepEqual(files.filter((file) => file.endsWith('.html')), ['404.html', 'index.html']);
 });
 
-test('every file the pages load is on this site and was built', () => {
+test('every file the pages load was built, apart from Google Fonts', () => {
   for (const page of ['index.html', '404.html']) {
-    const loaded = loadedFiles(read(page));
+    const loaded = loadedFiles(read(page)).filter((address) => !isGoogleFonts(address));
     assert.ok(loaded.some((address) => address.endsWith('.css')), `${page} loads a stylesheet`);
     for (const address of loaded) {
       const url = new URL(address, SITE);
