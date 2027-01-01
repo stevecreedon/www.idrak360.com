@@ -52,6 +52,33 @@ only, without touching Homebrew's:
 site/bin/install-hugo.sh
 ```
 
+## Check the live site
+
+This tests the deployed site from outside: redirects, the 404 page, security
+headers, bucket access, and both pages in a real browser. In `site/`, install
+the browser once, and again when the Playwright version changes:
+
+```bash
+npx playwright install --only-shell chromium
+```
+
+Check the site as visitors reach it, through DNS:
+
+```bash
+npm run check:live
+```
+
+Before www.idrak360.com has DNS records, send the same requests straight to
+CloudFront instead. This needs `AWS_PROFILE`, and `terraform init` run once in
+`infra/site`:
+
+```bash
+CLOUDFRONT_HOST=$(terraform -chdir=../infra/site output -raw distribution_domain) npm run check:live
+```
+
+After publishing, wait a minute before checking, so CloudFront has let go of
+the old pages.
+
 ## Checks
 
 This repository is public. **Never commit AWS credentials, or Terraform
