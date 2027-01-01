@@ -79,6 +79,18 @@ CLOUDFRONT_HOST=$(terraform -chdir=../infra/site output -raw distribution_domain
 After publishing, wait a minute before checking, so CloudFront has let go of
 the old pages.
 
+## Check the speed
+
+This runs Lighthouse's mobile performance test on the live homepage three
+times. The middle score must be 90 or higher:
+
+```bash
+site/bin/check-speed.sh
+```
+
+It needs Google Chrome, and takes a few minutes. Scores vary with your
+network, so run it on a good connection with nothing else busy.
+
 ## Checks
 
 This repository is public. **Never commit AWS credentials, or Terraform
