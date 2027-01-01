@@ -1,29 +1,5 @@
 mock_provider "aws" {
-  mock_resource "aws_acm_certificate" {
-    defaults = {
-      arn = "arn:aws:acm:us-east-1:000000000000:certificate/test"
-      domain_validation_options = [
-        {
-          domain_name           = "www.idrak360.com"
-          resource_record_name  = "_www.www.idrak360.com."
-          resource_record_type  = "CNAME"
-          resource_record_value = "_www.acm-validations.aws."
-        },
-        {
-          domain_name           = "idrak360.com"
-          resource_record_name  = "_bare.idrak360.com."
-          resource_record_type  = "CNAME"
-          resource_record_value = "_bare.acm-validations.aws."
-        },
-      ]
-    }
-  }
-
-  mock_data "aws_route53_zone" {
-    defaults = {
-      zone_id = "ZTEST"
-    }
-  }
+  source = "./tests/mocks"
 }
 
 run "certificate" {
