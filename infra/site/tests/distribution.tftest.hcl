@@ -98,8 +98,8 @@ run "security_headers" {
   }
 
   assert {
-    condition     = aws_cloudfront_response_headers_policy.site.security_headers_config[0].content_security_policy[0].content_security_policy == "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
-    error_message = "Content-Security-Policy must allow only this site, plus inline scripts and styles."
+    condition     = aws_cloudfront_response_headers_policy.site.security_headers_config[0].content_security_policy[0].content_security_policy == "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com"
+    error_message = "Content-Security-Policy must allow only this site and Google Fonts, plus inline scripts and styles."
   }
 
   assert {

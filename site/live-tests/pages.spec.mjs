@@ -2,7 +2,10 @@
 import { expect, test } from '@playwright/test';
 import { SITE } from './visitor.mjs';
 
-/** Opens a page, and checks that it loads cleanly and only from this site. */
+const HEADING = 'An idea shaped by teaching experience';
+const ALLOWED = [`${SITE}/`, 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
+
+/** Opens a page, and checks that it loads cleanly and only from allowed addresses. */
 const open = async (page, path, status) => {
   const requests = [];
   const problems = [];
@@ -23,13 +26,15 @@ const open = async (page, path, status) => {
   const response = await page.goto(path, { waitUntil: 'networkidle' });
   expect(response.status()).toBe(status);
   expect(problems).toEqual([]);
-  expect(requests.filter((url) => /^https?:/.test(url) && !url.startsWith(`${SITE}/`))).toEqual([]);
+  expect(requests.filter((url) => /^https?:/.test(url) && !ALLOWED.some((allowed) => url.startsWith(allowed)))).toEqual([]);
 };
 
 const expectStyled = async (page) => {
   const size = (locator) => locator.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
   const family = await page.locator('body').evaluate((element) => getComputedStyle(element).fontFamily);
-  expect(family, 'the theme sets the font').toMatch(/sans-serif/);
+  expect(family).toMatch(/source sans 3/i);
+  const loaded = await page.evaluate(() => [...document.fonts].filter((font) => font.status === 'loaded').length);
+  expect(loaded, 'fonts loaded from Google Fonts').toBeGreaterThan(0);
   expect(await size(page.locator('h1'))).toBeGreaterThan(await size(page.locator('body')));
 };
 
@@ -38,11 +43,14 @@ const expectFooter = async (page) => {
   await expect(page.locator('footer a[href^="https://hugoblox.com"]').first()).toBeVisible();
 };
 
-test('the homepage shows only its heading and the footer', async ({ page }) => {
+test('the homepage shows only the story and the footer', async ({ page }) => {
   await open(page, '/', 200);
-  await expect(page).toHaveTitle('Idrak360');
-  await expect(page.locator('h1')).toHaveText(['Idrak360']);
+  await expect(page).toHaveTitle(`Idrak360 — ${HEADING}`);
+  await expect(page.locator('h1')).toHaveText([HEADING]);
   await expect(page.locator('h1')).toBeVisible();
+  const photo = page.getByRole('img', { name: 'experienced teacher' });
+  await expect(photo).toBeVisible();
+  expect(await photo.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
   await expectFooter(page);
   await expectStyled(page);
 
@@ -54,7 +62,7 @@ test('the homepage shows only its heading and the footer', async ({ page }) => {
     copy.querySelectorAll('script, style, template').forEach((element) => element.remove());
     return copy.textContent.replace(/\s+/g, ' ').trim();
   });
-  expect(aboveFooter).toBe('Idrak360');
+  expect(aboveFooter).toMatch(/^Technology that adapts .* without unnecessary technical complexity\.$/);
   await expect(page.locator('nav, header, input, button:visible')).toHaveCount(0);
 });
 
@@ -66,6 +74,6 @@ for (const path of ['/nothing-here', '/nothing/here/at/all', '/nothing-here/', '
     await expectStyled(page);
     await page.getByRole('link', { name: 'Go to the homepage' }).click();
     await expect(page).toHaveURL(`${SITE}/`);
-    await expect(page.locator('h1')).toHaveText(['Idrak360']);
+    await expect(page.locator('h1')).toHaveText([HEADING]);
   });
 }

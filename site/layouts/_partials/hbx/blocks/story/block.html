@@ -1,0 +1,22 @@
+{{- /* A photo with a statement under it, beside a heading and text.
+       Styles are in assets/css/custom.css. The photo is a file in assets/media/. */ -}}
+{{- $content := .wcBlock.content -}}
+{{- $id := printf "%s-title" .wcIdentifier -}}
+<div class="story" aria-labelledby="{{ $id }}" role="group">
+  <figure class="story-visual">
+    {{- with resources.Get (printf "media/%s" $content.image.filename) }}
+      {{- /* The code in the name lets browsers keep the photo for a year. */ -}}
+      {{- $photo := . | fingerprint "sha256" }}
+    <img src="{{ $photo.RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $content.image.alt }}">
+    {{- else }}
+      {{- errorf "The story block needs the photo %q in assets/media/" $content.image.filename }}
+    {{- end }}
+    <figcaption class="story-statement">{{ $content.statement }}</figcaption>
+  </figure>
+  <div class="story-content">
+    <h1 id="{{ $id }}">{{ $content.title }}</h1>
+    <p class="story-lead">{{ $content.lead }}</p>
+    <p class="story-turn">{{ $content.turn }}</p>
+    {{ $content.text | $.wcPage.RenderString (dict "display" "block") }}
+  </div>
+</div>
