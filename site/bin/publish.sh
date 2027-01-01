@@ -12,6 +12,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # Pages are cached by CloudFront for this many seconds, so a change is live
 # within a minute and no cache has to be cleared.
 page_cache=60
+brief="public, max-age=0, s-maxage=$page_cache, must-revalidate"
 
 step="Starting"
 tmp=$(mktemp -d)
@@ -60,10 +61,12 @@ npm run check
 # Files whose name holds a hash of their content never change, so they can be
 # cached for a year. All others keep their name and are cached briefly.
 begin "Sort the files"
-mkdir "$tmp/hashed" "$tmp/pages"
+mkdir "$tmp/hashed" "$tmp/named" "$tmp/pages"
 (cd public && find . -type f | sed 's|^\./||') | sort >"$tmp/built"
 while IFS= read -r file; do
-    if [[ "$file" =~ (\.[0-9a-f]{64}|_hu_[0-9a-f]{16})\.[a-z0-9]+$ ]]; then kind=hashed; else kind=pages; fi
+    if [[ "$file" =~ (\.[0-9a-f]{64}|_hu_[0-9a-f]{16})\.[a-z0-9]+$ ]]; then kind=hashed
+    elif [[ "$file" == *.html ]]; then kind=pages
+    else kind=named; fi
     mkdir -p "$tmp/$kind/$(dirname "$file")"
     cp "public/$file" "$tmp/$kind/$file"
 done <"$tmp/built"
@@ -72,9 +75,12 @@ done <"$tmp/built"
 begin "Upload scripts, styles and images"
 aws s3 cp "$tmp/hashed" "s3://$bucket/" --recursive --no-progress \
     --cache-control "public, max-age=31536000, immutable"
+begin "Upload files that keep their name"
+aws s3 cp "$tmp/named" "s3://$bucket/" --recursive --no-progress \
+    --cache-control "$brief"
 begin "Upload pages"
 aws s3 cp "$tmp/pages" "s3://$bucket/" --recursive --no-progress \
-    --cache-control "public, max-age=0, s-maxage=$page_cache, must-revalidate"
+    --cache-control "$brief"
 
 begin "Remove files that are no longer in the site"
 aws s3api list-objects-v2 --bucket "$bucket" --query 'Contents[].Key' --output json >"$tmp/keys.json"
