@@ -57,8 +57,7 @@ site/bin/install-hugo.sh
 This tests the deployed site from outside: redirects, the 404 page, security
 headers, bucket access, and both pages in a real browser, including
 accessibility, phone and desktop layouts, and the page without JavaScript or
-Google Fonts. It expects the wording in this copy of `content/_index.md`, so
-publish your changes first. In `site/`, install
+Google Fonts. It does not check the homepage's wording. In `site/`, install
 the browser once, and again when the Playwright version changes:
 
 ```bash
