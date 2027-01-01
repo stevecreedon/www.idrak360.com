@@ -11,12 +11,16 @@
     "build": "rm -rf public && bin/hugo --minify",
     "test": "node --test tests/*.test.mjs",
     "check": "npm run build && npm test",
-    "test:bin": "node --test bin/tests/*.test.mjs"
+    "test:bin": "node --test bin/tests/*.test.mjs",
+    "check:live": "playwright test --config live-tests/playwright.config.mjs"
   },
   "dependencies": {
     "@tailwindcss/cli": "4.3.5",
     "@tailwindcss/typography": "0.5.20",
     "preact": "10.29.8",
     "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
   }
 }
