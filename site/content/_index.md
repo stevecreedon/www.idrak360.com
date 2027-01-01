@@ -22,7 +22,7 @@ sections:
       text: |
         We started with an educator, explored how they teach, how they assess students, the challenges they face and what they wish their existing tools could do.
 
-        By combining real teaching expertise with curious engineers and a little AI, we created a sophisticated assessment platform shaped by the needs of educators.
+        Combining real teaching expertise with curious engineers and a little AI, we created an assessment platform shaped by the needs of educators.
 
         AI gave us the ability to turn an educator's knowledge, experience and ideas into something truly useful at very little cost.
 
