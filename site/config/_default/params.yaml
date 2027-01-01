@@ -1,0 +1,24 @@
+# Theme settings: https://docs.hugoblox.com/
+hugoblox:
+  schema: "2.0"
+  identity:
+    name: Idrak360
+    type: organization
+  theme:
+    mode: system
+    pack: default
+  typography:
+    pack: system
+  header:
+    enable: false
+    search: false
+    theme_toggle: false
+  search:
+    enable: false
+  footer:
+    style: minimal
+  copyright:
+    notice: "© {year} {name}"
+    # Without this, the theme offers the content under a Creative Commons licence.
+    license:
+      type: none
