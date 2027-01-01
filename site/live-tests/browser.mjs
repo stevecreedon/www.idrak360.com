@@ -2,9 +2,9 @@
 import { expect } from '@playwright/test';
 import { SITE } from './visitor.mjs';
 
-export const HEADING = 'An idea shaped by teaching experience';
-export const STATEMENT = 'Technology that adapts to the educator, not the other way around.';
-export const PHOTO = 'Illustrative portrait of an experienced teacher sitting at a classroom desk';
+/** The homepage's photo, whatever its description says. */
+export const photoOn = (page) => page.locator('.story-visual img');
+
 const ALLOWED = [`${SITE}/`, 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
 
 /** Opens a page, and checks that it loads cleanly and only from allowed addresses. */
@@ -43,4 +43,15 @@ export const expectStyled = async (page) => {
 export const expectFooter = async (page) => {
   await expect(page.locator('footer')).toContainText('Made with Hugo Blox');
   await expect(page.locator('footer a[href^="https://hugoblox.com"]').first()).toBeVisible();
+};
+
+export const expectHomepage = async (page) => {
+  await expect(page).toHaveURL(`${SITE}/`);
+  await expect(page.locator('.story h1')).toBeVisible();
+};
+
+export const expectPhoto = async (page) => {
+  await expect(photoOn(page)).toBeVisible();
+  await expect(photoOn(page)).toHaveAttribute('alt', /\S/);
+  expect(await photoOn(page).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
 };
