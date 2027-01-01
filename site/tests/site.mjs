@@ -3,6 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const SITE = 'https://www.idrak360.com/';
+/** The only outside file a page may load. It loads fonts from fonts.gstatic.com. */
+export const isGoogleFonts = (address) => address.startsWith('https://fonts.googleapis.com/css2?');
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 
 export const files = readdirSync(root, { recursive: true, withFileTypes: true })

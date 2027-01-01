@@ -5,7 +5,8 @@ hugoblox:
     name: Idrak360
     type: organization
   theme:
-    mode: system
+    # The colours in assets/css/custom.css are for a light page only.
+    mode: light
     pack: default
   typography:
     pack: system

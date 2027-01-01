@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadedFiles, read, textOf, visibleText } from './site.mjs';
+import { isGoogleFonts, loadedFiles, read, textOf, visibleText } from './site.mjs';
 
 const html = read('404.html');
 const main = html.slice(html.indexOf('<body'), html.indexOf('<footer'));
@@ -24,7 +24,7 @@ test('the footer has the Hugo Blox credit', () => {
 });
 
 test('files load from any folder depth', () => {
-  const loaded = loadedFiles(html);
+  const loaded = loadedFiles(html).filter((address) => !isGoogleFonts(address));
   assert.ok(loaded.length > 0);
   for (const address of loaded) assert.match(address, /^(\/(?!\/)|https:\/\/www\.idrak360\.com\/)/);
 });

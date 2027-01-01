@@ -57,9 +57,10 @@ resource "aws_cloudfront_response_headers_policy" "site" {
       override                   = true
     }
 
-    # The theme needs inline scripts and styles.
+    # The theme needs inline scripts and styles. The two outside hosts are
+    # Google Fonts: one sends the styles, the other the font files.
     content_security_policy {
-      content_security_policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+      content_security_policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com"
       override                = true
     }
 
