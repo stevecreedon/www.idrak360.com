@@ -10,9 +10,9 @@ test('the title and the only h1 are there without JavaScript', () => {
   assert.deepEqual(textOf(html, 'h1'), ['An idea shaped by teaching experience']);
 });
 
-test('the story is the only thing above the footer', () => {
+test('the story is the only thing between the navigation bar and the footer', () => {
   assert.notEqual(footerStart, -1);
-  const main = html.slice(html.indexOf('<body'), footerStart);
+  const main = html.slice(html.indexOf('</nav>'), footerStart);
   assert.match(
     visibleText(main),
     /^Technology that adapts to the educator, not the other way around\. An idea shaped by teaching experience Most educators .* without unnecessary technical complexity\.$/,
@@ -37,9 +37,11 @@ test('the content is not offered under a Creative Commons licence', () => {
   for (const page of ['index.html', '404.html']) assert.doesNotMatch(read(page), /creativecommons/i, page);
 });
 
-test('there is no menu bar, search or theme switch', () => {
-  const body = html.slice(html.indexOf('<body')).replace(/<(script|style)\b.*?<\/\1>/gs, '');
-  assert.doesNotMatch(body, /<nav\b|<header\b|navbar|<input\b|search|theme-toggle|theme-dropdown/i);
+test("there is no search, theme switch, menu button or other part of the theme's own bar", () => {
+  for (const page of ['index.html', '404.html']) {
+    const body = read(page).replace(/^.*?(?=<body)/s, '').replace(/<(script|style)\b.*?<\/\1>/gs, '');
+    assert.doesNotMatch(body, /<header\b|navbar|<input\b|<button\b|search|theme-toggle|theme-dropdown/i, page);
+  }
 });
 
 test('no placeholder text from the theme is left', () => {

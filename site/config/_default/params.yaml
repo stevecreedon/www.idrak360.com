@@ -11,7 +11,11 @@ hugoblox:
   typography:
     pack: system
   header:
-    enable: false
+    enable: true
+    # This site's own bar: layouts/_partials/components/headers/site-nav.html
+    style: site-nav
+    # It scrolls away with the page.
+    sticky: false
     search: false
     theme_toggle: false
   search:
