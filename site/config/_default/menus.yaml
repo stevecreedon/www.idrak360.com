@@ -1,0 +1,5 @@
+# The links in the bar at the top of every page, in order of weight.
+main:
+  - name: Home
+    url: /
+    weight: 10

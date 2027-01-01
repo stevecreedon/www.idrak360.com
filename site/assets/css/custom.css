@@ -6,6 +6,43 @@ body {
   font-family: "Source Sans 3", Arial, sans-serif;
 }
 
+/* The bar at the top of every page */
+.site-nav {
+  background: #375c50;
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  max-width: 1320px;
+  margin: 0 auto;
+  /* In line with the story block's left edge. */
+  padding: 12px clamp(22px, 5vw, 72px);
+  list-style: none;
+}
+
+.site-nav a {
+  display: block;
+  padding: 6px 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #f8f4e9;
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.site-nav a:focus-visible {
+  outline: 3px solid #f8f4e9;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
 /* The story block */
 .story {
   display: grid;
