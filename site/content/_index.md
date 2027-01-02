@@ -20,7 +20,7 @@ sections:
       lead: Most educators adapt their teaching to fit the technology available.
       turn: It should be the other way around.
       text: |
-        Idrak360 began with an experienced teacher unhappy with limitations of his current tools & just how much they cost. 
+        Idrak360 began with an experienced teacher that understood the limitations of his current tools & unhappy with just how much they cost. 
 
         We talked though what would work for his students, his school and the things he wished existing tools could do.
 
