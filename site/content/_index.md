@@ -22,9 +22,9 @@ sections:
       text: |
         We started with an educator, explored how they teach, how they assess students, the challenges they face and what they wish their existing tools could do.
 
-        Real teaching expertise, curious engineers and a little AI created an assessment platform shaped by the needs of educators for very little cost.
+        This teaching expertise in the room with curious engineers created a flexible assessment platform shaped by the needs of educators.
 
-        AI gave us the ability to turn an educator's knowledge, experience and ideas into something truly useful at very little cost.
+        AI helped us build more, spend less and pass those savings on to educators.
 
         The result is a platform that enables educators to create sophisticated tests, exams and assessments, without unnecessary technical complexity.
 ---
