@@ -1,7 +1,6 @@
 // The navigation bar, which is the same on every page.
 import { expect, test } from '@playwright/test';
-import { HEADING, open } from './browser.mjs';
-import { SITE } from './visitor.mjs';
+import { expectHomepage, open } from './browser.mjs';
 
 const GREEN = 'rgb(55, 92, 80)';
 const CREAM = 'rgb(248, 244, 233)';
@@ -28,8 +27,7 @@ for (const [name, path, status] of [['the homepage', '/', 200], ['the 404 page',
   test(`Home on ${name} opens the homepage with a mouse`, async ({ page }) => {
     await open(page, path, status);
     await page.getByRole('link', { name: 'Home', exact: true }).click();
-    await expect(page).toHaveURL(`${SITE}/`);
-    await expect(page.locator('h1')).toHaveText([HEADING]);
+    await expectHomepage(page);
   });
 
   test(`Home on ${name} opens the homepage with the keyboard, and shows that it is selected`, async ({ page }) => {
@@ -41,7 +39,6 @@ for (const [name, path, status] of [['the homepage', '/', 200], ['the 404 page',
     await expect(link).toHaveCSS('outline-style', 'solid');
     await expect(link).toHaveCSS('outline-color', CREAM);
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(`${SITE}/`);
-    await expect(page.locator('h1')).toHaveText([HEADING]);
+    await expectHomepage(page);
   });
 }
