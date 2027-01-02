@@ -20,8 +20,10 @@ sections:
       lead: Most educators adapt their teaching to fit the technology available.
       turn: It should be the other way around.
       text: |
-        Idrak360 began with an experienced teacher unhappy with limitations in his current tools & also just how much these limited tools cost. He wanted the best for his students and his school so we talked about the things he wished existing tools could do.
+        Idrak360 began with an experienced teacher unhappy with limitations of his current tools & just how much they cost. 
 
-        Working closely with that teacher, two seasoned engineers plus a little AI created a highly flexible platform that enables educators to build and organise reusable questions in one place, draft new ones faster with AI assistance, turn them into online assessments for their students and follow up with tailored conversations and suggested learning.
+        We talked though what was best for his students, his school and the things he wished the existing tools could do.
+
+        Two seasoned engineers plus a little AI created a highly flexible platform that enables educators to build and organise reusable questions in one place, draft new ones faster with AI assistance, turn them into online assessments for their students and follow up with tailored conversations and suggested learning.
 
 ---
